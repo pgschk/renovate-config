@@ -5,11 +5,11 @@
     "config:recommended",
     "docker:pinDigests",
     "helpers:pinGitHubActionDigests",
-    "customManagers:githubActionsVersions"
+    "customManagers:githubActionsVersions",
+    "github>pgschk/renovate-config:review"
   ],
   "timezone": "Europe/Berlin",
-  "schedule": ["* 1-7 * * 5"],
-  "automergeSchedule": ["* 1-7 * * 5"],
+  "automergeSchedule": ["at any time"],
   "updateNotScheduled": false,
   "minimumReleaseAge": "3 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
@@ -20,8 +20,9 @@
   "assignees": ["pgschk"],
   "packageRules": [
     {
-      "description": "Patch releases merge themselves once the PR's checks pass; a repo opts out with its own rule setting \"automerge\": false",
+      "description": "Patch releases merge themselves at any time once the PR's checks pass. A repo opts out with a rule setting \"automerge\": false and extending the review preset; a rule that turns automerge on sets \"schedule\": [\"at any time\"]",
       "matchUpdateTypes": ["patch"],
+      "schedule": ["at any time"],
       "automerge": true
     }
   ]
