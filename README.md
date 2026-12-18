@@ -8,8 +8,8 @@ public so that repos of every account can extend its presets.
 |---|---|
 | `.github/workflows/renovate.yml` | Runs Renovate as the GitHub App, one job per account: hourly in the Friday window, twice daily (04:00 and 16:00 UTC), or by hand (Actions → renovate → Run workflow) |
 | `config.js` | Global config: autodiscovers the App's repos, opens onboarding PRs, commits through the App |
-| `default.json` | Shared rules: Friday 01:00–07:59 Berlin schedule, 3-day release age, PR limits, digest pinning, branch automerge, PRs assigned to pgschk |
-| `fast.json` | For software repos: updates at any time, PR automerge, base image digests without release age |
+| `default.json` | Shared rules: Friday 01:00–07:59 Berlin schedule, 3-day release age, PR limits, digest pinning, patch releases automerge through PRs, PRs assigned to pgschk |
+| `fast.json` | For software repos: updates at any time, base image digests without release age |
 | `renovate.json` | This repo's own config (keeps the Actions and the Renovate version current) |
 | `.github/workflows/validate.yml` | Checks the configs with `renovate-config-validator` |
 
@@ -19,8 +19,11 @@ A repository uses the shared rules with:
 { "extends": ["github>pgschk/renovate-config"] }
 ```
 
-Its own `renovate.json` decides what may merge itself. Renovate only
-automerges when the repository's CI passes on the `renovate/**` branch.
+Patch releases merge themselves; the repo's own `renovate.json` can turn
+that off (`"automerge": false` in a rule) or let more merge. Renovate merges
+the PR itself, in the schedule, once every check on it has passed, so the
+repo's PR CI is the gate: a repo without CI on pull requests merges
+untested.
 
 A software repo that should get updates, security fixes especially, without
 waiting for Friday adds the `fast` preset after the shared rules:
@@ -29,8 +32,7 @@ waiting for Friday adds the `fast` preset after the shared rules:
 { "extends": ["github>pgschk/renovate-config", "github>pgschk/renovate-config:fast"] }
 ```
 
-It runs in the twice-daily runs, and automerges through PRs, so its usual PR
-CI is the gate and it needs no CI on `renovate/**`.
+It runs in the twice-daily runs.
 
 Security updates from vulnerability alerts ignore the schedule and the
 release age in every repo. They need Dependabot alerts turned on in the repo
@@ -64,6 +66,4 @@ account to `matrix.owner` in `renovate.yml`.
    Renovate" PR and nothing else until that PR is merged.
 2. Review the onboarding PR: its `renovate.json` extends
    `github>pgschk/renovate-config` (there's no shorter form). Add the `fast`
-   preset or the repo's own automerge rules there before merging, and make
-   its CI run on pushes to `renovate/**` if anything should automerge
-   through branches. Closing the PR without merging leaves the repo alone.
+   preset or the repo's own automerge rules there before merging. Closing the PR without merging leaves the repo alone.

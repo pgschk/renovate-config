@@ -15,7 +15,14 @@
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "prHourlyLimit": 0,
   "prConcurrentLimit": 10,
-  "automergeType": "branch",
+  "automergeType": "pr",
   "platformAutomerge": false,
-  "assignees": ["pgschk"]
+  "assignees": ["pgschk"],
+  "packageRules": [
+    {
+      "description": "Patch releases merge themselves once the PR's checks pass; a repo opts out with its own rule setting \"automerge\": false",
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    }
+  ]
 }
