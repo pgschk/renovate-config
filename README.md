@@ -6,9 +6,10 @@ public so that repos of every account can extend its presets.
 
 | File | What |
 |---|---|
-| `.github/workflows/renovate.yml` | Runs Renovate as the GitHub App, one job per account: hourly in the Friday window, twice daily (04:00 and 16:00 UTC), or by hand (Actions → renovate → Run workflow) |
+| `.github/workflows/renovate.yml` | Runs Renovate as the GitHub App, one job per account: twice daily (04:17 and 16:17 UTC), hourly on Thursday night, or by hand (Actions → renovate → Run workflow) |
 | `config.js` | Global config: autodiscovers the App's repos, opens onboarding PRs, commits through the App |
-| `default.json` | Shared rules: Friday 01:00–07:59 Berlin schedule, 3-day release age, PR limits, digest pinning, patch releases automerge through PRs, PRs assigned to pgschk |
+| `default.json` | Shared rules: 3-day release age, PR limits, digest pinning, patch releases automerge through PRs at any time, everything else in the review window, PRs assigned to pgschk |
+| `review.json` | The review window: PRs from Thursday 12:00 to Friday 07:59 Berlin time, ready on Friday morning |
 | `fast.json` | For software repos: updates at any time, base image digests without release age |
 | `renovate.json` | This repo's own config (keeps the Actions and the Renovate version current) |
 | `.github/workflows/validate.yml` | Checks the configs with `renovate-config-validator` |
@@ -19,11 +20,23 @@ A repository uses the shared rules with:
 { "extends": ["github>pgschk/renovate-config"] }
 ```
 
-Patch releases merge themselves; the repo's own `renovate.json` can turn
-that off (`"automerge": false` in a rule) or let more merge. Renovate merges
-the PR itself, in the schedule, once every check on it has passed, so the
-repo's PR CI is the gate: a repo without CI on pull requests merges
-untested.
+Patch releases merge themselves, at any time; everything else gets its PR in
+the review window, ready on Friday morning. Renovate merges the PR itself
+once every check on it has passed, so the repo's PR CI is the gate: a repo
+without CI on pull requests merges untested.
+
+Renovate can't tell a rule's schedule from its automerge setting, so a
+repo's `renovate.json` sets both. A rule that lets more merge itself adds
+`"schedule": ["at any time"]`; a rule that turns automerge off adds the
+review window:
+
+```json
+{
+  "matchPackageNames": ["…"],
+  "automerge": false,
+  "extends": ["github>pgschk/renovate-config:review"]
+}
+```
 
 A software repo that should get updates, security fixes especially, without
 waiting for Friday adds the `fast` preset after the shared rules:

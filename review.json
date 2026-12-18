@@ -1,0 +1,5 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "When updates that wait for a review get their PRs: Thursday 12:00 to Friday 07:59 Berlin time, so they're ready on Friday morning. A wide window because GitHub starts scheduled runs hours late. A rule that turns automerge off uses it with \"extends\": [\"github>pgschk/renovate-config:review\"]",
+  "schedule": ["* 12-23 * * 4", "* 0-7 * * 5"]
+}
